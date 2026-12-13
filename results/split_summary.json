@@ -1,0 +1,25 @@
+{
+  "n_total": 2540047,
+  "n_dev_january": 1087203,
+  "n_holdout_february": 1452844,
+  "nan_filled_with_zero": {
+    "is_ftp_login": 1429879,
+    "ct_ftp_cmd": 1429879,
+    "ct_flw_http_mthd": 1348145
+  },
+  "dev_class_counts": {
+    "Normal": 1064988,
+    "Generic": 7522,
+    "Exploits": 5409,
+    "Fuzzers": 5051,
+    "Reconnaissance": 1759,
+    "DoS": 1167,
+    "Backdoor": 534,
+    "Analysis": 526,
+    "Shellcode": 223,
+    "Worms": 24
+  },
+  "dev_file_sha256": "698d5a1484e161af5485b562e76b51eb54f10e513b814fdd9376b6cce95fae47",
+  "holdout_file_sha256": "592415bf01a7e6886ae184af48b2c1faa85b9fa37af0f2392934da0e44bed6f3",
+  "seconds": 9.7
+}

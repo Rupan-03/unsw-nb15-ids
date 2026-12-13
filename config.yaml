@@ -1,0 +1,31 @@
+# All paths are relative to this repository's root (the folder holding this file).
+paths:
+  csv_dir: "../../2_Dataset/CSV Files"
+  official_dir: "../../2_Dataset/CSV Files/Training and Testing Sets"
+  data_dir: "../data"            # git-ignored; written by src/split_tracks.py
+  dev_file: "../data/dev/january.parquet"
+  results_dir: "results"
+  figures_dir: "figures"
+
+# SHA-256 of the downloaded files (colloquium Appendix A). Checked before every run.
+sha256:
+  UNSW_NB15_training-set.csv: bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa
+  UNSW_NB15_testing-set.csv: 734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559
+  UNSW-NB15_1.csv: 7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511
+  UNSW-NB15_2.csv: 6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8
+  UNSW-NB15_3.csv: ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640
+  UNSW-NB15_4.csv: cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a
+  NUSW-NB15_features.csv: c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce
+
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+cv:
+  outer_splits: 5
+  outer_seed: 42
+  inner_splits: 5
+  inner_seed: 43
+
+# Only src/evaluate_final.py (reader) and src/split_tracks.py (writer) may use this section.
+evaluate:
+  holdout_dir: "../data/holdout"
+  holdout_file: "../data/holdout/february.parquet"

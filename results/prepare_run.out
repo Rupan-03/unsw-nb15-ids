@@ -1,0 +1,36 @@
+[prep] January rows 1,087,203, distinct feature rows 1,014,882
+[prep] group split done (51s)
+[prep] class counts train/val:
+                 train     val
+attack_cat                    
+Normal          851990  212998
+Generic           6017    1505
+Exploits          4327    1082
+Fuzzers           4041    1010
+Reconnaissance    1407     352
+DoS                934     233
+Backdoor           427     107
+Analysis           421     105
+Shellcode          179      44
+Worms               19       5
+[xgb-fs] fitted in 11s; top-19: ['is_ftp_login', 'djit', 'ct_srv_src', 'dload', 'dpkts', 'sinpkt', 'dinpkt', 'ct_dst_sport_ltm', 'service', 'dmean', 'ct_src_dport_ltm', 'dur', 'sload', 'ct_dst_src_ltm', 'sjit', 'tcprtt', 'sbytes', 'sttl', 'synack']
+[prep] merged train rows 811,908; RFE sample 59,476 (9,476 attack + 50,000 normal)
+[igrf] IG + RF(1000) importances in 3s
+[igrf] candidates 18 -> start macro-F1 0.6720
+[igrf] removed ct_state_ttl       n=17 macro-F1=0.6890 best=0.6890 wait=0 (8s)
+[igrf] removed dload              n=16 macro-F1=0.6881 best=0.6890 wait=1 (12s)
+[igrf] removed sload              n=15 macro-F1=0.6911 best=0.6911 wait=0 (15s)
+[igrf] removed dttl               n=14 macro-F1=0.6912 best=0.6912 wait=0 (18s)
+[igrf] removed ct_srv_src         n=13 macro-F1=0.6884 best=0.6912 wait=1 (20s)
+[igrf] removed ackdat             n=12 macro-F1=0.6930 best=0.6930 wait=0 (23s)
+[igrf] removed dinpkt             n=11 macro-F1=0.6862 best=0.6930 wait=1 (25s)
+[igrf] removed synack             n=10 macro-F1=0.6899 best=0.6930 wait=2 (27s)
+[igrf] removed dmean              n= 9 macro-F1=0.6972 best=0.6972 wait=0 (29s)
+[igrf] removed tcprtt             n= 8 macro-F1=0.6958 best=0.6972 wait=1 (30s)
+[igrf] removed sbytes             n= 7 macro-F1=0.6788 best=0.6972 wait=2 (31s)
+[igrf] removed sttl               n= 6 macro-F1=0.6541 best=0.6972 wait=3 (31s)
+[igrf] removed ct_srv_dst         n= 5 macro-F1=0.6003 best=0.6972 wait=4 (32s)
+[igrf] removed smean              n= 4 macro-F1=0.4385 best=0.6972 wait=5 (33s)
+[prep] S1 (19): ['is_ftp_login', 'djit', 'ct_srv_src', 'dload', 'dpkts', 'sinpkt', 'dinpkt', 'ct_dst_sport_ltm', 'service', 'dmean', 'ct_src_dport_ltm', 'dur', 'sload', 'ct_dst_src_ltm', 'sjit', 'tcprtt', 'sbytes', 'sttl', 'synack']
+[prep] S2/S3 (9): ['proto', 'service', 'state', 'sbytes', 'dbytes', 'sttl', 'tcprtt', 'smean', 'ct_srv_dst']
+ALL DONE in 95s

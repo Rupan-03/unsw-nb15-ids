@@ -1,0 +1,15 @@
+# Changes from the colloquium plan (traceable record for the final report)
+
+Each entry: date, what changed, why, and what effect it can have on the conclusions.
+
+| # | Date | Colloquium plan | Implemented | Reason | Possible effect |
+|---|------|-----------------|-------------|--------|-----------------|
+| 1 | 13 Dec | TensorFlow | PyTorch 2.x | Local Python is 3.14; PyTorch runs deterministically on CPU and on the Colab GPU. MLP architecture unchanged. | None on the method; numbers are not bit-identical to a TF run |
+| 2 | 13 Dec | Group key = SHA-1 of feature values joined as text | 64-bit `pandas.util.hash_pandas_object` of the 41 feature values | Faster on 1 M rows; same meaning (identical rows → identical key) | Collision chance ≈ n²/2⁶⁵ ≈ 3·10⁻⁸ for 1 M rows; negligible |
+| 3 | 13 Dec | 41 features "shared by both file types" | 41 features; six full-file names renamed (smeansz→smean, dmeansz→dmean, res_bdy_len→response_body_len, sintpkt→sinpkt, dintpkt→dinpkt, "ct_src_ ltm"→ct_src_ltm) | Needed for one feature list across Track A and B | None |
+| 4 | 13 Dec | Algorithm 1: if the best removal does not improve, `wait += 1` and the loop repeats | The best-scoring feature is always removed; the best set seen is kept; stop after 5 removals in a row without improvement | As written, Algorithm 1 does not change F when there is no improvement, so it would repeat the same computation 5 times and stop (an error in the plan, found while implementing) | RFE can now explore past a local dip, as in standard RFE |
+| 5 | 13 Dec | IGRF-RFE on all merged training rows | IG, RF(1000) importance and RFE on all merged attack rows + a random 50,000 merged Normal rows | January is 98 % Normal (852 k training rows); RF/RFE on all rows would take hours. The thresholds IG > 0.25 bits only make sense when the class mix is not almost pure Normal (H(Y) of January ≈ 0.2 bits) | Feature ranking is made on a class mix closer to the official training file used by Yin et al. |
+| 6 | 13 Dec | Blank values in the full files | `is_ftp_login`, `ct_ftp_cmd` (1,429,879 blanks) and `ct_flw_http_mthd` (1,348,145) set to 0 | Blank means "no FTP/HTTP activity" in these columns | Reported; the same rule for January and February |
+| 7 | 13 Dec | Validation by 5 outer folds × tuning inside each | One group fold of January: 80 % train / 20 % validation (StratifiedGroupKFold(5, seed 42), fold 0); feature selection, tuning and early stopping use only this split; final models are trained on the 80 % part with early stopping on the 20 % part | Compute budget; the hold-out stays untouched | Fewer validation estimates; uncertainty is shown with seeds and bootstrap on the hold-out instead |
+| 8 | 13 Dec | Batch size 64, 300 epochs, patience 30 (Yin et al.) | Batch size tuned in {512, 1024, 2048}; at most 60 epochs, patience 10 | 870 k training rows: batch 64 gives 13,600 steps per epoch | Larger batches can change the optimum slightly; the same rule for every method |
+| 9 | 13 Dec | Tuning budget 30 trials per method | (to be filled in when tuning is run) | | |

@@ -1,0 +1,11 @@
+attack_cat,train,val
+Normal,851990,212998
+Generic,6017,1505
+Exploits,4327,1082
+Fuzzers,4041,1010
+Reconnaissance,1407,352
+DoS,934,233
+Backdoor,427,107
+Analysis,421,105
+Shellcode,179,44
+Worms,19,5
