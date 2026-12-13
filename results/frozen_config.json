@@ -1,0 +1,52 @@
+{
+  "best": {
+    "S1": {
+      "lr": 0.00260476254625415,
+      "batch_size": 2048,
+      "hidden": 256,
+      "k": 25
+    },
+    "S2": {
+      "lr": 0.002138322676031357,
+      "batch_size": 512,
+      "dropout": 0.0
+    },
+    "S3": {
+      "lr": 0.000346271161068323,
+      "batch_size": 1024,
+      "dropout": 0.0,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "gamma": 1.0
+    }
+  },
+  "info": {
+    "S1": {
+      "trial": "S1_29",
+      "rule": "best mean of seeds 0-2 among the top 3",
+      "val_macro_f1": 0.4750318821188812,
+      "seed0_best_trial": "S1_29",
+      "n_trials": 30,
+      "n_failed": 0,
+      "total_seconds": 2422.7999999999997
+    },
+    "S2": {
+      "trial": "S2_19",
+      "rule": "best mean of seeds 0-2 among the top 3",
+      "val_macro_f1": 0.49354556510142616,
+      "seed0_best_trial": "S2_04",
+      "n_trials": 30,
+      "n_failed": 0,
+      "total_seconds": 5704.4
+    },
+    "S3": {
+      "trial": "S3_07",
+      "rule": "best mean of seeds 0-2 among the top 3",
+      "val_macro_f1": 0.5427968399093547,
+      "seed0_best_trial": "S3_07",
+      "n_trials": 30,
+      "n_failed": 0,
+      "total_seconds": 4375.9
+    }
+  }
+}
