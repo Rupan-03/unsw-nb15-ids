@@ -44,3 +44,4 @@ Tool: Claude (Anthropic) in Claude Code. Format: date/time, request, output, acc
 | 19:49–20:24 | One-time February run, 87 runs, 3 processes | `results/final/`, access log with SHA-256 | All runs finished; no code or setting changed afterwards |
 | 20:30 | Analysis and report drafting | `results/analysis/`, report sections 5–7 | Every number in the report copied from a result file; two drafted claims corrected (error 7) |
 
+| 20:55 | Student: rewrite the report in the colloquium format with simpler words, keeping technical terms | Report restructured to follow the colloquium sections; weakness-to-result table (W1–W4) and class-proportion check added; all numbers re-used from result files | Structure checked by script (references, citations, figures); compiled by the student on Overleaf |
