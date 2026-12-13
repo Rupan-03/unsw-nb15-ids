@@ -30,6 +30,7 @@ Tool: Claude (Anthropic) in Claude Code. Format: date/time, request, output, acc
 | 7 | AI-drafted report text claimed the seen February rows were "mostly Normal" and that the missed reset flows "occur as Normal" in the same data | Checked against `eval_meta.npz` (only 33.5 % of seen rows are Normal) and the January file (the reset pattern occurs 110 times, all Normal, in January) before the text was kept | Both sentences rewritten to state only the checked facts |
 | 8 | Agent said results are bit-identical for the same seed (tested only with one thread count) | Re-training Track B seed 0 with 2 instead of 1 CPU thread gave accuracy 0.7957 instead of 0.7938 | Final runs fix and record the thread count (`--threads 3`); report states the condition |
 | 6 | Agent estimated tuning would end about 19:30 | Measured trial times (S2 with batch 512: about 10 min per trial under CPU contention) | Estimate corrected to 21:30–22:00 and reported to the student, who chose to keep 30 trials |
+| 9 | Agent set the commit author email to `noreply@users.noreply.github.com`, assuming it was a neutral placeholder | On GitHub the 11 commits were credited to an unrelated account called `noreply`, not to Rupan-03 (student noticed) | Author email rewritten to the student's GitHub address `146194506+Rupan-03@users.noreply.github.com` (14 Dec). Dates, messages and file contents unchanged (same file-tree hash); commit hashes changed, e.g. freeze commit `270b521` → `2b6ebe2`. Old history kept in `backup_git_before_author_fix.bundle` |
 
 ## Further interactions
 
@@ -40,7 +41,7 @@ Tool: Claude (Anthropic) in Claude Code. Format: date/time, request, output, acc
 | 18:40 | Agent: end-to-end dry run of evaluation and analysis on January data | Two bugs found before February was opened (empty subset in seen/unseen scoring; leak-test failure above) | Fixed; tests pass |
 | 18:50–19:15 | Student asked for plain explanations (paper accuracy, S1/S2/S3, the two fixes, what tuning is for) | Explanations in chat | – |
 | 19:05 | Agent proposed a re-check of the top-3 settings per method with 2 more seeds | `src/recheck.py`, new selection rule (CHANGES.md #10) | Student: "Yes, re-check". It changed S2's frozen setting (single-run best 0.508 averaged 0.486 ± 0.025) |
-| 19:37 | Settings frozen and committed (`270b521`); agent asked before opening February | – | Student: "Yes, start it" |
+| 19:37 | Settings frozen and committed (`2b6ebe2`; before the 14 Dec author fix its hash was `270b521`); agent asked before opening February | – | Student: "Yes, start it" |
 | 19:49–20:24 | One-time February run, 87 runs, 3 processes | `results/final/`, access log with SHA-256 | All runs finished; no code or setting changed afterwards |
 | 20:30 | Analysis and report drafting | `results/analysis/`, report sections 5–7 | Every number in the report copied from a result file; two drafted claims corrected (error 7) |
 
