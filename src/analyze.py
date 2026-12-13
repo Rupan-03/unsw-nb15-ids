@@ -168,7 +168,7 @@ def figures(per_run, main, pc, preds, y, seeds, runs, variants, fig, avg):
     ax.set_xticks(range(len(variants)))
     ax.set_xticklabels(variants)
     ax.set_ylabel("February macro-F1")
-    ax.set_title("February macro-F1: 10 seeds (dots), mean and 95 % cluster-bootstrap CI (squares)")
+    ax.set_title("February macro-F1: seeds (dots), mean and 95 % bootstrap CI (squares)", fontsize=10)
     for sp in ["top", "right"]:
         ax.spines[sp].set_visible(False)
     f.tight_layout()
