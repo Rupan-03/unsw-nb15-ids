@@ -42,6 +42,19 @@ def load_config() -> dict:
     for sec in ("paths", "evaluate"):
         for k, v in cfg.get(sec, {}).items():
             cfg[sec][k] = str((ROOT / v).resolve())
+    # Optional fresh run folder (used by run_all.sh): every file this project writes
+    # (data split, results, figures) goes under $IDS_RUN_DIR; the raw CSV inputs are unchanged.
+    run = os.environ.get("IDS_RUN_DIR")
+    if run:
+        run = Path(run).resolve()
+        moves = {Path(cfg["paths"]["data_dir"]): run / "data",
+                 Path(cfg["paths"]["results_dir"]): run / "results",
+                 Path(cfg["paths"]["figures_dir"]): run / "figures"}
+        for sec in ("paths", "evaluate"):
+            for k, v in cfg.get(sec, {}).items():
+                for old, new in moves.items():
+                    if Path(v) == old or old in Path(v).parents:
+                        cfg[sec][k] = str(new / Path(v).relative_to(old))
     return cfg
 
 

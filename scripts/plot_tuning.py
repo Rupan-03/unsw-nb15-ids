@@ -10,11 +10,14 @@ import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from data import load_config  # noqa: E402
 
 
 def main():
-    t = pd.read_csv(ROOT / "results" / "tuning_summary.csv")
-    rc = pd.read_csv(ROOT / "results" / "recheck_summary.csv")
+    cfg = load_config()
+    res, figs = Path(cfg["paths"]["results_dir"]), Path(cfg["paths"]["figures_dir"])
+    t = pd.read_csv(res / "tuning_summary.csv")
+    rc = pd.read_csv(res / "recheck_summary.csv")
     f, axs = plt.subplots(1, 3, figsize=(11, 3.4), sharey=True)
     for ax, m in zip(axs, ["S1", "S2", "S3"]):
         d = t[t.method == m]
@@ -32,7 +35,7 @@ def main():
         axs[2].scatter([], [], c=c, s=18, label=f"batch {b}")
     axs[2].legend(fontsize=7, loc="lower right")
     f.tight_layout()
-    f.savefig(ROOT / "figures" / "fig_tuning.png", dpi=200)
+    f.savefig(figs / "fig_tuning.png", dpi=200)
     print("ALL DONE")
 
 

@@ -12,14 +12,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT.parent / "report"
-FILES = ["config.yaml", "src/data.py", "src/split_tracks.py", "src/prepare_dev.py", "src/dedup.py",
+FILES = ["run_all.sh", "config.yaml", "src/data.py", "src/split_tracks.py", "src/prepare_dev.py", "src/dedup.py",
          "src/preprocess.py", "src/features.py", "src/models.py", "src/experiment.py", "src/tune.py",
          "src/recheck.py", "src/select_config.py", "src/evaluate_final.py", "src/stats.py", "src/analyze.py",
          "scripts/trackb_yin_repro.py", "scripts/plot_tuning.py", "tests/test_pipeline.py"]
 
 
 def main():
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "scripts", "tests", "config.yaml"],
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "scripts", "tests", "config.yaml", "run_all.sh"],
                            cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if dirty:
         raise SystemExit(f"uncommitted source changes, commit first:\n{dirty}")

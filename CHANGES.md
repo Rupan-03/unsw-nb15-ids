@@ -14,3 +14,9 @@ Each entry: date, what changed, why, and what effect it can have on the conclusi
 | 8 | 13 Dec | Batch size 64, 300 epochs, patience 30 (Yin et al.) | Batch size tuned in {512, 1024, 2048}; at most 60 epochs, patience 10 | 870 k training rows: batch 64 gives 13,600 steps per epoch | Larger batches can change the optimum slightly; the same rule for every method |
 | 9 | 13 Dec | Tuning budget 30 trials per method; Colab T4 planned for training | 30 trials per method kept (S1, S2, S3), run on the Mac CPU, three methods in parallel (3 threads each) | Measured 1.5 s per epoch on 870 k rows on the M5 CPU, so the full budget fits and no GPU is needed | None on the method; CPU runs are reproducible with fixed seeds |
 | 10 | 13 Dec | Best tuning trial (one run, seed 0) is frozen | The 3 best trials per method are re-trained with seeds 1 and 2; the best mean over seeds 0–2 is frozen (`src/recheck.py`) | January validation has 5 Worms and 44 Shellcode rows, so one run can be lucky; the top 3 per method were within 0.01–0.02. Same rule for every method; decided before February was opened (student's decision, 13 Dec 7:30 PM) |
+| 11 | 13 Dec | Extra on/off tests: SMOTE inside the training data; feature selection before vs. after merging | Not run | Time budget | Reported as not run; the H1 decision needs only S2, S3 and their parts |
+| 12 | 13 Dec | H2 compares seen and unseen February rows | Reported as not testable | Only 0.3 % of February rows occur in January (found after the hold-out run) | No method changed; H2 is neither supported nor rejected |
+
+Later additions that change no model, setting or result: `scripts/make_report_bundle.py` (report appendix),
+`scripts/plot_tuning.py` (tuning figure) and `run_all.sh` with the optional `IDS_RUN_DIR` folder in
+`src/data.py` (one-command reproduction into a separate folder, 14 Dec).

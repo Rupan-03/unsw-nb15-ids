@@ -30,13 +30,14 @@ Python 3.14. Install the exact versions with `pip install -r requirements.lock`
 The dataset is not included (licence and size). Download the *CSV Files* folder from
 <https://research.unsw.edu.au/projects/unsw-nb15-dataset> to the folder set as `csv_dir` in `config.yaml` (default `../../2_Dataset/CSV Files`); the SHA-256 fingerprints are in `config.yaml` too.
 
+One command reproduces the main comparison:
+
 ```
-python -u src/split_tracks.py
-python -u src/prepare_dev.py
-python -u src/tune.py --out results --trials 30 --method S1   # also S2, S3
-python -u src/recheck.py --method S1                          # also S2, S3
-python -u src/select_config.py
-python -u src/evaluate_final.py --random-cv-check
-python -u src/analyze.py
-python -m pytest -q tests
+bash run_all.sh            # full run: tests, split, features, tuning, re-check, freeze, February, analysis (4-5 h)
+bash run_all.sh --quick    # reuse the committed frozen settings (about 1 h)
 ```
+
+Everything is written to a new folder `runs/<date-time>/`; the committed `results/` are never changed.
+Set `PYTHON=/path/to/python` if `python` is not the environment with `requirements.lock`.
+Results are bit-identical only with the same number of CPU threads (the final runs used 3); with a different
+count, scores can differ in the third decimal. Track B (exploratory): `python -u scripts/trackb_yin_repro.py`.
