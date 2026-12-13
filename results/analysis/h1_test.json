@@ -1,0 +1,14 @@
+{
+  "variant": "S3",
+  "mean_diff_macro_f1": 0.02720912893023513,
+  "sd_diff": 0.029416484272897375,
+  "seeds_better": 9,
+  "n_seeds": 10,
+  "wilcoxon_W_plus": 50.0,
+  "wilcoxon_p": 0.01953125,
+  "boot_ci_low": 0.019869296804433865,
+  "boot_ci_high": 0.03533624436750073,
+  "mean_diff_FAR_pp": 0.8680714454105476,
+  "H1_supported": true,
+  "rule": "gain >= 0.02 macro-F1, bootstrap CI of difference above 0, Wilcoxon p < 0.05, FAR +<= 1 pp"
+}
