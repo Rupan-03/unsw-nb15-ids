@@ -27,7 +27,7 @@ def main():
     parts = []
     for f in FILES:
         name = f.replace("_", r"\_")
-        parts.append(f"\\subsection*{{\\texttt{{{name}}}}}\n\\addcontentsline{{toc}}{{subsection}}{{{name}}}\n"
+        parts.append(f"\\subsection*{{\\texttt{{{name}}}}}\n"
                      f"\\lstinputlisting{{code/{f}}}\n")
     (REPORT / "code_appendix.tex").write_text("\n".join(parts))
     for f in FILES:
