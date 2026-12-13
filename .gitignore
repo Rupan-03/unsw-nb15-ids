@@ -1,6 +1,11 @@
 __pycache__/
 .pytest_cache/
+.ipynb_checkpoints/
+.venv/
+*.pyc
 .DS_Store
+data/
+results/*.pkl
 results/local_timing/
 *.log
 results/dryrun/
