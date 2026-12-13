@@ -65,6 +65,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--trials", type=int, default=10)
     ap.add_argument("--time-one", action="store_true")
+    ap.add_argument("--method", choices=TUNED, help="tune only this method (for parallel runs)")
     a = ap.parse_args()
     cfg = load_config()
     out = Path(a.out) / "tuning"
@@ -86,7 +87,7 @@ def main():
         print("ALL DONE", flush=True)
         return
 
-    for method in TUNED:
+    for method in ([a.method] if a.method else TUNED):
         rng = np.random.default_rng(2026)  # fixed, so the trial list is the same on every re-run
         for i in range(a.trials):
             c = sample_space(method, rng)

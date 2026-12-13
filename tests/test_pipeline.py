@@ -165,3 +165,33 @@ def test_same_seed_same_model_different_seed_different():
     p1, p2, p3 = (predict_proba(m, X) for m in (m1, m2, m3))
     assert np.array_equal(p1, p2)
     assert not np.allclose(p1, p3)
+
+
+# ---------- statistics (colloquium Section 8.4) ----------
+from stats import cluster_bootstrap, macro_f1_from_cm, scores, wilcoxon_exact  # noqa: E402
+
+
+def test_wilcoxon_colloquium_example():
+    r = wilcoxon_exact([0.02, 0.03, -0.01, 0.04, 0.015])
+    assert r["W_plus"] == 14 and abs(r["p"] - 0.125) < 1e-12
+    assert abs(wilcoxon_exact([0.1] * 10)["p"] - 2 / 1024) < 1e-12
+
+
+def test_scores_alert_view_example():
+    # 100 flows, 40 attacks: TP=30, FN=10, FP=6, TN=54 (colloquium worked example)
+    y = np.array([1] * 40 + [0] * 60)
+    yp = np.array([1] * 30 + [0] * 10 + [2] * 6 + [0] * 54)
+    s = scores(y, yp)
+    assert abs(s["DR"] - 0.75) < 1e-12 and abs(s["FAR"] - 0.10) < 1e-12
+
+
+def test_cm_macro_f1_matches_sklearn_and_bootstrap_identity():
+    from sklearn.metrics import f1_score
+    rng = np.random.default_rng(0)
+    y, yp = rng.integers(0, 10, 500), rng.integers(0, 10, 500)
+    from stats import confusion
+    assert abs(macro_f1_from_cm(confusion(y, yp)) -
+               f1_score(y, yp, average="macro", labels=range(10), zero_division=0)) < 1e-12
+    # bootstrap values are spread around the point estimate
+    bs = cluster_bootstrap(y, {"a": yp}, np.arange(500), B=200)["a"]
+    assert bs.min() < macro_f1_from_cm(confusion(y, yp)) < bs.max()

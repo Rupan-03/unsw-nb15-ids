@@ -82,8 +82,8 @@ def predict_proba(model, X: np.ndarray, dev=None, batch: int = 65536) -> np.ndar
     return np.concatenate(out)
 
 
-def macro_f1(y, yhat) -> float:
-    return f1_score(y, yhat, average="macro", labels=list(range(K)), zero_division=0)
+def macro_f1(y, yhat, k: int = K) -> float:
+    return f1_score(y, yhat, average="macro", labels=list(range(k)), zero_division=0)
 
 
 def train_mlp(X: np.ndarray, Q: np.ndarray, s: np.ndarray, Xva: np.ndarray, yva: np.ndarray, *,
@@ -92,12 +92,13 @@ def train_mlp(X: np.ndarray, Q: np.ndarray, s: np.ndarray, Xva: np.ndarray, yva:
     """Train with mini-batch Adam; early stopping on validation macro-F1. Returns (model, history)."""
     set_seed(seed)
     dev = device()
-    model = MLP(X.shape[1], hidden, dropout, batchnorm).to(dev)
+    n_out = Q.shape[1]
+    model = MLP(X.shape[1], hidden, dropout, batchnorm, n_out=n_out).to(dev)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     Xt = torch.as_tensor(X, device=dev)
     Qt = torch.as_tensor(Q.astype(np.float32), device=dev)
     St = torch.as_tensor(s.astype(np.float32), device=dev)
-    Wt = torch.as_tensor((np.ones(K) if w is None else w).astype(np.float32), device=dev)
+    Wt = torch.as_tensor((np.ones(n_out) if w is None else w).astype(np.float32), device=dev)
     s_bar = float(s.mean())
     g = torch.Generator(device="cpu").manual_seed(seed)
     n = len(X)
@@ -117,7 +118,7 @@ def train_mlp(X: np.ndarray, Q: np.ndarray, s: np.ndarray, Xva: np.ndarray, yva:
             opt.step()
             tot += loss.item() * len(b)
         p = predict_proba(model, Xva, dev)
-        f1 = macro_f1(yva, p.argmax(1))
+        f1 = macro_f1(yva, p.argmax(1), n_out)
         val_ce = float(-np.log(np.clip(p[np.arange(len(yva)), yva], 1e-12, 1)).mean())
         hist.append({"epoch": ep, "train_loss": tot / n, "val_ce": val_ce, "val_macro_f1": f1})
         if f1 > best:
