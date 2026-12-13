@@ -1,0 +1,87 @@
+{
+  "protocol": "Yin et al. 6-class, approximated (see docstring)",
+  "features": [
+    "proto",
+    "service",
+    "state",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "sttl",
+    "sloss",
+    "dloss",
+    "swin",
+    "dwin",
+    "synack",
+    "ackdat",
+    "smean",
+    "dmean",
+    "trans_depth",
+    "response_body_len",
+    "ct_srv_src",
+    "ct_state_ttl",
+    "ct_dst_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_srv_dst"
+  ],
+  "n_features": 27,
+  "n_train": 103393,
+  "n_val": 40325,
+  "n_test": 40325,
+  "runs": [
+    {
+      "seed": 0,
+      "epochs": 39,
+      "test_accuracy": 0.7659020458772474,
+      "test_weighted_f1": 0.7915627395933853,
+      "test_macro_f1": 0.6890348240217836,
+      "per_class_f1": {
+        "Normal": 0.8318,
+        "Generic": 0.9807,
+        "Exploits": 0.675,
+        "Fuzzers": 0.3871,
+        "DoS": 0.4895,
+        "Reconnaissance": 0.7701
+      }
+    },
+    {
+      "seed": 1,
+      "epochs": 61,
+      "test_accuracy": 0.7817978921264724,
+      "test_weighted_f1": 0.8050258561539693,
+      "test_macro_f1": 0.6949503346680036,
+      "per_class_f1": {
+        "Normal": 0.8534,
+        "Generic": 0.9826,
+        "Exploits": 0.7023,
+        "Fuzzers": 0.3943,
+        "DoS": 0.4634,
+        "Reconnaissance": 0.7737
+      }
+    },
+    {
+      "seed": 2,
+      "epochs": 40,
+      "test_accuracy": 0.7740607563546187,
+      "test_weighted_f1": 0.794932256950097,
+      "test_macro_f1": 0.6716770096613408,
+      "per_class_f1": {
+        "Normal": 0.8502,
+        "Generic": 0.9819,
+        "Exploits": 0.6801,
+        "Fuzzers": 0.3893,
+        "DoS": 0.4208,
+        "Reconnaissance": 0.7079
+      }
+    }
+  ],
+  "accuracy_mean": 0.7739202314527794,
+  "accuracy_sd": 0.007948854787375222,
+  "paper_accuracy": 0.8424,
+  "seconds": 1085.5
+}

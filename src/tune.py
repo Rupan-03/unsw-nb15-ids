@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--trials", type=int, default=10)
     ap.add_argument("--time-one", action="store_true")
     ap.add_argument("--method", choices=TUNED, help="tune only this method (for parallel runs)")
+    ap.add_argument("--reverse", action="store_true",
+                    help="work through the same trial list from the end (a second parallel worker)")
     a = ap.parse_args()
     cfg = load_config()
     out = Path(a.out) / "tuning"
@@ -89,8 +91,10 @@ def main():
 
     for method in ([a.method] if a.method else TUNED):
         rng = np.random.default_rng(2026)  # fixed, so the trial list is the same on every re-run
-        for i in range(a.trials):
-            c = sample_space(method, rng)
+        configs = [sample_space(method, rng) for _ in range(a.trials)]
+        order = range(a.trials - 1, -1, -1) if a.reverse else range(a.trials)
+        for i in order:
+            c = configs[i]
             f = out / f"{method}_{i:02d}.json"
             if f.exists():
                 print(f"[tune] {method} trial {i} already done, skipped", flush=True)

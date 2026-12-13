@@ -46,10 +46,16 @@ def main():
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
     ap.add_argument("--random-cv-check", action="store_true",
                     help="W3: also train S2/S3 on a random (non-grouped) January split, seeds 0-2")
+    ap.add_argument("--worker", action="store_true",
+                    help="extra parallel worker: skip baselines/meta/error examples (done by the main process)")
+    ap.add_argument("--threads", type=int, default=3,
+                    help="CPU threads for PyTorch; results are bit-identical only for the same count")
     ap.add_argument("--dry-run", action="store_true",
                     help="pipeline check only: January validation stands in for February, 2 epochs, "
                          "writes to results/dryrun/; February is NOT opened")
     a = ap.parse_args()
+    import torch
+    torch.set_num_threads(a.threads)
     t0 = time.time()
     cfg = load_config()
     res = Path(cfg["paths"]["results_dir"])
@@ -75,7 +81,7 @@ def main():
         print(f"[final] February rows {len(fe):,}; sha256 {h[:12]}", flush=True)
 
     meta = out / "eval_meta.npz"
-    if not meta.exists():
+    if not meta.exists() and not a.worker:
         dev = pd.concat([tr, va])
         fkeys = row_keys(fe)
         seen = np.isin(fkeys, row_keys(dev))
@@ -98,14 +104,14 @@ def main():
             fh.write(json.dumps(r) + "\n")
 
     # S0 sanity baselines (no training)
-    if ("S0-majority", 0) not in done:
+    if ("S0-majority", 0) not in done and not a.worker:
         maj = int(np.bincount(tr.y).argmax())
         yp = np.full(len(fe), maj, dtype=np.int8)
         np.savez_compressed(out / "pred_S0-majority_s0.npz", feb=yp)
         record({"variant": "S0-majority", "seed": 0, "feb_macro_f1": macro_f1(fe.y, yp)})
     prior = np.bincount(tr.y, minlength=K) / len(tr)
     for s in seeds:
-        if ("S0-random", s) not in done:
+        if ("S0-random", s) not in done and not a.worker:
             yp = np.random.default_rng(s).choice(K, size=len(fe), p=prior).astype(np.int8)
             np.savez_compressed(out / f"pred_S0-random_s{s}.npz", feb=yp)
             record({"variant": "S0-random", "seed": s, "feb_macro_f1": macro_f1(fe.y, yp)})
@@ -113,7 +119,7 @@ def main():
     # S1-DT: separate attack/normal detector (Kasongo & Sun's best binary model)
     cols = features_for("S1", feats, cfgs["S1"].get("k"))
     for s in seeds:
-        if ("S1-DT-binary", s) in done:
+        if ("S1-DT-binary", s) in done or a.worker:
             continue
         Xtr, Xfe = ordinal(tr, fe, features=cols)
         dt = DecisionTreeClassifier(random_state=s).fit(Xtr, tr.label)
@@ -140,7 +146,7 @@ def main():
             pfe = pfe_prob.argmax(1).astype(np.int8)
             np.savez_compressed(out / f"pred_{v}_s{s}.npz", feb=pfe, val=pva,
                                 feb_conf=pfe_prob.max(1).astype(np.float16))
-            r = {"variant": v, "seed": s, "val_macro_f1": macro_f1(va.y, pva),
+            r = {"variant": v, "seed": s, "threads": a.threads, "val_macro_f1": macro_f1(va.y, pva),
                  "feb_macro_f1": macro_f1(fe.y, pfe), "epochs": len(hist),
                  "history": hist, "seconds": round(time.time() - t, 1)}
             record(r)
@@ -150,7 +156,7 @@ def main():
     # error examples for the report: most confident false alarms and missed attacks (seed 0)
     for v in ["S2", "S3"]:
         f = out / f"pred_{v}_s0.npz"
-        if f.exists() and not (out / f"errors_{v}_s0.csv").exists():
+        if f.exists() and not a.worker and not (out / f"errors_{v}_s0.csv").exists():
             z = np.load(f)
             yp, conf = z["feb"], z["feb_conf"].astype(float)
             fa = np.flatnonzero((fe.y.to_numpy() == 0) & (yp != 0))

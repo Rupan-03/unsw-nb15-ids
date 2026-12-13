@@ -3,6 +3,7 @@
 Their protocol (paper Table 4, as summarised in the colloquium): official files, 6 classes
 (Analysis, Backdoor, Shellcode, Worms removed), training duplicates removed, testing file split
 into validation and test, MLP 2x128, Adam lr 3e-4, batch 64, up to 300 epochs, patience 30.
+Training duplicates are removed only for feature ranking; the MLP trains on all training rows.
 Approximations (documented in the report): the testing file is split 50/50 stratified (seed 0)
 into validation/test; the extra Normal copies they added are not reproduced; early stopping
 watches validation macro-F1. Target: about 84 % test accuracy (their reported 84.24 %).
@@ -38,13 +39,20 @@ def main():
     tr, te = tr[tr.attack_cat.isin(KEEP)].copy(), te[te.attack_cat.isin(KEEP)].copy()
     remap = {c: i for i, c in enumerate(KEEP)}
     tr["y"], te["y"] = tr.attack_cat.map(remap), te.attack_cat.map(remap)
-    n_raw = len(tr)
-    tr = tr.drop_duplicates(subset=FEATURES + ["y"]).reset_index(drop=True)
+    tr = tr.reset_index(drop=True)
+    # Yin et al. remove training duplicates only before ranking features; the MLP is trained on all
+    # training rows (170,332 + 40,325 + 40,325 = 68:16:16, as in their Table 4).
+    trd = tr.drop_duplicates(subset=FEATURES + ["y"]).reset_index(drop=True)
     va, ts = train_test_split(te, test_size=0.5, stratify=te.y, random_state=0)
-    print(f"[yin] train {n_raw:,} -> {len(tr):,} after dedup; val {len(va):,}; test {len(ts):,}", flush=True)
+    print(f"[yin] train {len(tr):,} (dedup for feature ranking: {len(trd):,}); val {len(va):,}; "
+          f"test {len(ts):,}", flush=True)
 
-    sel = igrf_rfe(tr, tr.y.to_numpy(), log=lambda m: print(m, flush=True))
-    feats = sel["features"]
+    prev = Path(cfg["paths"]["results_dir"], "trackb_yin_repro_v1_dedup_training.json")
+    if "--reuse-features" in sys.argv and prev.exists():
+        feats = json.loads(prev.read_text())["features"]  # same IGRF-RFE input and seeds -> same result
+        print(f"[yin] reusing {len(feats)} IGRF-RFE features from {prev.name}", flush=True)
+    else:
+        feats = igrf_rfe(trd, trd.y.to_numpy(), log=lambda m: print(m, flush=True))["features"]
     pp = Preprocessor(feats).fit(tr)
     X, Xva, Xts = pp.transform(tr), pp.transform(va), pp.transform(ts)
     Q = np.eye(len(KEEP), dtype=np.float32)[tr.y.to_numpy()]
@@ -63,7 +71,7 @@ def main():
         runs.append(r)
     acc = [r["test_accuracy"] for r in runs]
     out = {"protocol": "Yin et al. 6-class, approximated (see docstring)", "features": feats,
-           "n_features": len(feats), "n_train": len(tr), "n_val": len(va), "n_test": len(ts),
+           "n_features": len(feats), "n_train": len(tr), "n_train_dedup_for_ranking": len(trd), "n_val": len(va), "n_test": len(ts),
            "runs": runs, "accuracy_mean": float(np.mean(acc)), "accuracy_sd": float(np.std(acc, ddof=1)),
            "paper_accuracy": 0.8424, "seconds": round(time.time() - t0, 1)}
     Path(cfg["paths"]["results_dir"], "trackb_yin_repro.json").write_text(json.dumps(out, indent=2, default=float))
